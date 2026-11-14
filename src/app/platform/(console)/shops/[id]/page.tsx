@@ -13,6 +13,8 @@ import { Badge, DetailList, ErrorState, PageHeader, Panel, Skeleton, Tabs, statu
 import { ImportResultView } from "@/features/catalog/import-result";
 import { ApiError, api, errorMessage, type Schemas } from "@/lib/api/client";
 import { date, dateTime, label, money } from "@/lib/format";
+import { rewriteLegacyShopLink, shopUrl } from "@/lib/routing";
+import { useBrowserValue } from "@/lib/use-browser-value";
 
 type Profile = Schemas["ShopProfile"];
 type Tab = "overview" | "modules" | "subscription" | "owner" | "import" | "danger";
@@ -40,6 +42,10 @@ export default function ShopProfilePage() {
   if (profile.isPending) return <Skeleton className="h-96" />;
   if (profile.isError) return <ErrorState message={errorMessage(profile.error)} onRetry={() => profile.refetch()} />;
   const p = profile.data;
+  const shopLoginHref = useBrowserValue(
+    () => rewriteLegacyShopLink(p.shopUrl) || shopUrl(p.code, "/login"),
+    `/s/${p.code}/login`,
+  );
   const usage = (n: number, max?: number | null) => (max == null ? `${n}` : `${n} of ${max}`);
 
   return (
@@ -59,7 +65,7 @@ export default function ShopProfilePage() {
         }
         actions={
           <>
-            <a href={p.shopUrl} target="_blank" rel="noreferrer" className="inline-flex h-10 items-center gap-2 rounded-xl bg-raised px-4 text-sm font-semibold hover:bg-[#2b2b2e]">
+            <a href={shopLoginHref} target="_blank" rel="noreferrer" className="inline-flex h-10 items-center gap-2 rounded-xl bg-raised px-4 text-sm font-semibold hover:bg-[#2b2b2e]">
               <ExternalLink className="size-4" /> Shop sign-in page
             </a>
             {cap("platform.support") && (
@@ -298,7 +304,7 @@ function Owner({ p, canManage, canLink, onSaved }: { p: Profile; canManage: bool
   const sendLink = useMutation({
     mutationFn: () => api<Schemas["SetupLink"]>(`/platform/shops/${p.id}/owner/setup-link`, { method: "POST" }),
     onSuccess: (r) => {
-      setLink(r.link);
+      setLink(rewriteLegacyShopLink(r.link));
       toast.success(r.emailed ? "Setup link emailed" : "Setup link made (not emailed)");
     },
     onError: (e) => toast.error(errorMessage(e)),

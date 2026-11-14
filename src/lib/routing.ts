@@ -96,10 +96,30 @@ export function currentShopCode(): string | null {
   return area.kind === "shop" ? area.code : null;
 }
 
-/** Path prefix for shop links: "" on a shop host, "/support" when a platform user is in support mode. */
+/** Path prefix for shop links: `/s/<code>` on the apex host, "" on a shop subdomain, "/support" in support mode. */
 export function shopBase(): string {
   if (typeof window === "undefined") return "";
-  return areaOf(window.location.host).kind === "platform" ? "/support" : "";
+  if (areaOf(window.location.host).kind === "platform") return "/support";
+  if (usePathBasedRouting()) {
+    const code = currentShopCode();
+    if (code) return `/s/${code}`;
+  }
+  return "";
+}
+
+/** Rewrites `https://<code>.<root>/…` to `/s/<code>/…` when the app is on path-based routing (e.g. Vercel). */
+export function rewriteLegacyShopLink(url: string, root = rootDomain()): string {
+  if (!usePathBasedRouting(root) || !url) return url;
+  try {
+    const u = new URL(url);
+    const suffix = `.${root}`;
+    if (!u.hostname.endsWith(suffix)) return url;
+    const code = u.hostname.slice(0, -suffix.length);
+    if (!SHOP_CODE.test(code) || code === "admin" || code === "www") return url;
+    return `${u.origin}/s/${code}${u.pathname}${u.search}`;
+  } catch {
+    return url;
+  }
 }
 
 /** URL of a shop's app (for links from the landing page and the platform portal). */
