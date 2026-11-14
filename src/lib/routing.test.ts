@@ -30,4 +30,11 @@ describe("decideRoute", () => {
     expect(decideRoute("ali.selectcodepos.com", "/platform/shops", ROOT)).toEqual({ kind: "notFound" });
     expect(decideRoute("admin.selectcodepos.com", "/shop/products", ROOT)).toEqual({ kind: "notFound" });
   });
+
+  it("serves platform and shops on the apex host for vercel.app (no admin subdomain)", () => {
+    const vercel = "inventory-pos-frontend.vercel.app";
+    expect(decideRoute(vercel, "/login", vercel)).toEqual({ kind: "rewrite", pathname: "/platform/login" });
+    expect(decideRoute(vercel, "/platform/shops", vercel)).toEqual({ kind: "rewrite", pathname: "/platform/shops" });
+    expect(decideRoute(vercel, "/s/demo-mart/login", vercel)).toEqual({ kind: "rewrite", pathname: "/shop/login" });
+  });
 });
