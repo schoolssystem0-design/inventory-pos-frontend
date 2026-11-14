@@ -35,6 +35,7 @@ describe("decideRoute", () => {
     const vercel = "inventory-pos-frontend.vercel.app";
     expect(decideRoute(vercel, "/login", vercel)).toEqual({ kind: "rewrite", pathname: "/platform/login" });
     expect(decideRoute(vercel, "/platform/shops", vercel)).toEqual({ kind: "rewrite", pathname: "/platform/shops" });
+    expect(decideRoute(vercel, "/shops", vercel)).toEqual({ kind: "rewrite", pathname: "/platform/shops" });
     expect(decideRoute(vercel, "/s/demo-mart/login", vercel)).toEqual({ kind: "rewrite", pathname: "/shop/login" });
   });
 });

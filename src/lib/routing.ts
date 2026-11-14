@@ -23,6 +23,9 @@ export function stripPort(host: string) {
 
 const SHOP_CODE = /^[a-z0-9]([a-z0-9-]{0,28}[a-z0-9])?$/;
 
+/** Console paths that live under `/platform` on the apex host when using path-based routing. */
+const PLATFORM_APEX_PATH = /^\/(shops|types|plans|users|settings|audit)(\/.*)?$/;
+
 /** On *.vercel.app, wildcard shop/admin subdomains are often unavailable — use path URLs instead. */
 export function usePathBasedRouting(root = rootDomain()): boolean {
   if (process.env.NEXT_PUBLIC_PATH_ROUTING === "1") return true;
@@ -59,6 +62,9 @@ export function decideRoute(host: string, pathname: string, root = rootDomain())
     if (pathname === "/login") return { kind: "rewrite", pathname: "/platform/login" };
     if (pathname === "/platform" || pathname.startsWith("/platform/")) {
       return { kind: "rewrite", pathname: pathname };
+    }
+    if (PLATFORM_APEX_PATH.test(pathname)) {
+      return { kind: "rewrite", pathname: `/platform${pathname}` };
     }
   }
 
@@ -105,13 +111,20 @@ export function shopUrl(code: string, path = "/") {
   return `${protocol}//${code}.${rootDomain()}${port ? ":" + port : ""}${normalized}`;
 }
 
+/** Visible URL path for platform console routes (mirrors subdomain-style `/shops` on vercel.app). */
+export function platformPath(path = "/") {
+  const normalized = path.startsWith("/") ? path : `/${path}`;
+  if (usePathBasedRouting()) return `/platform${normalized === "/" ? "" : normalized}`;
+  return normalized;
+}
+
 export function platformUrl(path = "/") {
   if (typeof window === "undefined") {
-    return path === "/login" ? "/login" : path.startsWith("/platform") ? path : `/platform${path === "/" ? "" : path}`;
+    return platformPath(path === "/login" ? "/login" : path.startsWith("/platform") ? path.replace(/^\/platform/, "") || "/" : path);
   }
   const normalized = path === "/" ? "" : path.startsWith("/") ? path : `/${path}`;
   if (usePathBasedRouting()) {
-    return normalized === "/login" ? "/login" : `/platform${normalized}`;
+    return normalized === "/login" ? "/login" : platformPath(normalized);
   }
   const { protocol, port } = window.location;
   return `${protocol}//admin.${rootDomain()}${port ? ":" + port : ""}${normalized || "/"}`;
