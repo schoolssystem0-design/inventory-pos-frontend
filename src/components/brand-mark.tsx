@@ -16,7 +16,7 @@ export function BrandMark({
     <img
       src={src}
       alt={alt}
-      className={cn(variant === "logo" ? "h-10 w-auto max-w-[12rem] object-contain object-left" : "size-10 rounded-xl object-cover", className)}
+      className={cn(variant === "logo" ? "h-10 w-auto max-w-[12rem] object-contain object-left" : "size-10 object-contain", className)}
     />
   );
 }

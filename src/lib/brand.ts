@@ -7,9 +7,9 @@ export const BRAND = {
   support: () => "Tirvex Tech support",
 } as const;
 
-/** Static brand marks in /public/brand (favicon uses src/app/icon.jpg). */
+/** Static brand marks in /public/brand (favicon: src/app/icon.png). */
 export const BRAND_ASSETS = {
-  icon: "/brand/tirvex-icon-512.jpg",
-  logo: "/brand/tirvex-logo-dark.jpg",
+  icon: "/brand/tirvex-icon-512.png",
+  logo: "/brand/tirvex-logo.png",
   logoLight: "/brand/tirvex-logo-light.jpg",
 } as const;
