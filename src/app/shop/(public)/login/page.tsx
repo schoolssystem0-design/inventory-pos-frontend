@@ -67,13 +67,7 @@ export default function ShopLoginPage() {
 
   const blocked = shop.data && (shop.data.status === "SUSPENDED" || shop.data.status === "CLOSED");
   return (
-    <AuthCard
-      title={shop.data?.name ?? "Sign in"}
-      subtitle="Sign in to your shop"
-      logo={BRAND_ASSETS.logo}
-      logoWide
-      footer={<span>{BRAND.product}</span>}
-    >
+    <AuthCard logo={BRAND_ASSETS.logo} logoWide logoOnly>
       {shop.data?.message && (
         <p className={`mb-4 rounded-lg px-3 py-2 text-sm ${blocked ? "bg-bad/10 text-bad" : "bg-warn/10 text-warn"}`}>
           {shop.data.message}

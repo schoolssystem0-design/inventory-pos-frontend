@@ -8,15 +8,18 @@ export function AuthCard({
   subtitle,
   logo,
   logoWide,
+  logoOnly,
   children,
   footer,
 }: {
-  title: string;
+  title?: string;
   subtitle?: React.ReactNode;
   /** Defaults to the Tirvex icon when omitted. */
   logo?: string | null;
   /** Horizontal brand mark (platform and shop sign-in). */
   logoWide?: boolean;
+  /** Brand mark only — no title or subtitle beside it. */
+  logoOnly?: boolean;
   children: React.ReactNode;
   footer?: React.ReactNode;
 }) {
@@ -28,7 +31,7 @@ export function AuthCard({
           <div
             className={cn(
               "mb-6 flex gap-3",
-              logoWide ? "flex-col items-start sm:flex-row sm:items-center" : "items-center",
+              logoOnly ? "justify-center" : logoWide ? "flex-col items-start sm:flex-row sm:items-center" : "items-center",
             )}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -36,15 +39,19 @@ export function AuthCard({
               src={mark}
               alt=""
               className={
-                logoWide
-                  ? "h-11 w-auto max-w-[11rem] shrink-0 object-contain object-left"
-                  : "size-11 shrink-0 rounded-xl object-cover"
+                logoOnly
+                  ? "h-12 w-auto max-w-[16rem] object-contain"
+                  : logoWide
+                    ? "h-11 w-auto max-w-[11rem] shrink-0 object-contain object-left"
+                    : "size-11 shrink-0 rounded-xl object-cover"
               }
             />
-            <div className="min-w-0">
-              <h1 className="truncate text-lg font-bold">{title}</h1>
-              {subtitle && <p className="text-sm text-muted">{subtitle}</p>}
-            </div>
+            {!logoOnly && (title || subtitle) && (
+              <div className="min-w-0">
+                {title && <h1 className="truncate text-lg font-bold">{title}</h1>}
+                {subtitle && <p className="text-sm text-muted">{subtitle}</p>}
+              </div>
+            )}
           </div>
           {children}
         </div>
