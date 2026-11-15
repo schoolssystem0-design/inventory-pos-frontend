@@ -8,7 +8,7 @@ import { FormError } from "@/components/auth-card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/fields";
 import { api, errorMessage, resetCsrfToken } from "@/lib/api/client";
-import { useShop } from "@/lib/shop-context";
+import { useShop, useShopHref } from "@/lib/shop-context";
 
 const KEY = "pos-locked";
 
@@ -75,6 +75,7 @@ export function useIdleLock(idleMinutes: number, enabled: boolean) {
 export function LockScreen({ onUnlocked }: { onUnlocked: () => void }) {
   const shop = useShop();
   const router = useRouter();
+  const shopHref = useShopHref();
   const [pin, setPin] = React.useState("");
   const unlock = useMutation({
     mutationFn: () => api("/auth/unlock", { method: "POST", body: { pin } }),
@@ -93,7 +94,7 @@ export function LockScreen({ onUnlocked }: { onUnlocked: () => void }) {
     }
     resetCsrfToken();
     writeLocked(false);
-    router.replace("/login");
+    router.replace(shopHref("/login"));
   }
   return (
     <div

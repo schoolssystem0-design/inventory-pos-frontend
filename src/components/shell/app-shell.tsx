@@ -37,7 +37,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     if (!(error instanceof ApiError)) return;
     if (error.status === 401) {
       if (shopBase() === "/support") window.location.href = platformUrl("/");
-      else router.replace("/login");
+      else {
+        const base = shopBase();
+        router.replace(`${base}/login`);
+      }
     } else if (error.code === "no_shop") {
       window.location.href = platformUrl("/");
     }
@@ -226,6 +229,7 @@ function UserFooter() {
   const canLock = shop.user.actorType === "USER" && shop.user.pinSet;
   const client = useQueryClient();
   const router = useRouter();
+  const shopHref = useShopHref();
   const support = shop.user.actorType === "PLATFORM";
   async function signOut() {
     try {
@@ -240,7 +244,7 @@ function UserFooter() {
     }
     resetCsrfToken();
     client.clear();
-    router.replace("/login");
+    router.replace(shopHref("/login"));
   }
   return (
     <div className="flex items-center gap-3 border-t border-line px-4 py-3">

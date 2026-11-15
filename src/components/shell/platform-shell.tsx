@@ -10,7 +10,7 @@ import { Skeleton } from "@/components/ui/layout";
 import { ApiError, api, resetCsrfToken, type Schemas } from "@/lib/api/client";
 import { BrandMark } from "@/components/brand-mark";
 import { BRAND } from "@/lib/brand";
-import { consoleHref } from "@/lib/routing";
+import { consoleHref, navigateToPlatformLogin } from "@/lib/routing";
 
 type Me = Schemas["PlatformMe"];
 
@@ -47,7 +47,7 @@ export function PlatformShell({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = React.useState(false);
 
   React.useEffect(() => {
-    if (me.error instanceof ApiError && (me.error.status === 401 || me.error.status === 403)) router.replace("/login");
+    if (me.error instanceof ApiError && (me.error.status === 401 || me.error.status === 403)) navigateToPlatformLogin(router);
   }, [me.error, router]);
 
   if (!me.data) {
@@ -73,7 +73,7 @@ export function PlatformShell({ children }: { children: React.ReactNode }) {
     }
     resetCsrfToken();
     client.clear();
-    router.replace("/login");
+    navigateToPlatformLogin(router);
   }
 
   const nav = (

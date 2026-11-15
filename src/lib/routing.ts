@@ -168,3 +168,23 @@ export function consoleHref(path: string): string {
   return normalized;
 }
 
+/** App-route path for the platform sign-in page (client navigation must use the real folder). */
+export function platformLoginHref(): string {
+  return usePathBasedRouting() ? "/platform/login" : "/login";
+}
+
+/**
+ * After platform sign-out or session expiry. A full navigation to `/login` on path-based hosts applies the rewrite to
+ * the platform sign-in page; client-only `/login` routing can incorrectly fall back to the shop-code landing page.
+ */
+export function navigateToPlatformLogin(router?: { replace: (path: string) => void }): void {
+  if (typeof window === "undefined") return;
+  if (usePathBasedRouting()) {
+    window.location.assign("/login");
+    return;
+  }
+  const target = platformUrl("/login");
+  if (target.startsWith("http")) window.location.assign(target);
+  else router?.replace(target);
+}
+

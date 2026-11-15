@@ -49,6 +49,10 @@ export default function PlatformLoginPage() {
         setNeedEmailCode(true);
         setCodeSentHint(err.message);
         setError(null);
+      } else if (err instanceof ApiError && err.code === "email_not_sent") {
+        setError(err.message);
+        setNeedEmailCode(false);
+        setCodeSentHint(null);
       } else if (err instanceof ApiError && err.code === "totp_required") {
         setError("This account uses an authenticator app. Contact support to switch to email codes.");
       } else {
