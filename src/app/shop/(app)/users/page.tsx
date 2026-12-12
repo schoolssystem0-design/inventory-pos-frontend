@@ -10,7 +10,7 @@ import { Checkbox, Field, Input, Select } from "@/components/ui/fields";
 import { Badge, Empty, PageHeader, Pager, Panel, Table, TableSkeleton, Td, Th } from "@/components/ui/layout";
 import { ApiError, api, errorMessage, type Schemas } from "@/lib/api/client";
 import { dateTime } from "@/lib/format";
-import { P, useCan, useRefreshContext, useShop } from "@/lib/shop-context";
+import { P, useCan, useRefreshContext } from "@/lib/shop-context";
 
 type User = Schemas["UserView"];
 type Form = {
@@ -28,7 +28,6 @@ type Form = {
 /** Users, their role and the branches they may use (ACC-01, ACC-03, ACC-08). */
 export default function UsersPage() {
   const can = useCan();
-  const shop = useShop();
   const client = useQueryClient();
   const refresh = useRefreshContext();
   const manage = can(P.USERS_MANAGE);
@@ -111,7 +110,7 @@ export default function UsersPage() {
     <>
       <PageHeader
         title="Users"
-        description={`${shop.plan.usage.users} active${shop.plan.limits.users ? ` of ${shop.plan.limits.users} allowed on your plan` : ""}`}
+        description="People who can sign in to this shop"
         actions={
           manage && (
             <Button

@@ -1,11 +1,11 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Barcode, Power } from "lucide-react";
+import { Power } from "lucide-react";
 import { useParams } from "next/navigation";
 import * as React from "react";
 import { toast } from "sonner";
-import { Button, LinkButton } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/dialog";
 import { Badge, DetailList, ErrorState, PageHeader, Panel, Skeleton, Table, Tabs, Td, Th } from "@/components/ui/layout";
 import { ProductForm } from "@/features/catalog/product-form";
@@ -39,14 +39,6 @@ export default function ProductPage() {
     },
     onError: (e) => toast.error(errorMessage(e)),
   });
-  const generate = useMutation({
-    mutationFn: () => api<Schemas["ProductView"]>(`/products/${id}/generate-barcode`, { method: "POST" }),
-    onSuccess: (p) => {
-      client.setQueryData(["product", p.id], p);
-      toast.success(`Barcode ${p.barcodes[0]} created`);
-    },
-    onError: (e) => toast.error(errorMessage(e)),
-  });
 
   if (product.isPending) {
     return (
@@ -77,11 +69,6 @@ export default function ProductPage() {
         }
         actions={
           <>
-            {can(P.LABELS_PRINT) && (
-              <LinkButton href={toHref(`/products/labels?ids=${p.id}`)} variant="secondary">
-                <Barcode /> Labels
-              </LinkButton>
-            )}
             {can(P.CATALOG_MANAGE) && (
               <Button variant={p.active ? "danger" : "secondary"} onClick={() => (p.active ? setConfirm(true) : toggle.mutate(true))}>
                 <Power /> {p.active ? "Deactivate" : "Activate"}
@@ -172,7 +159,6 @@ export default function ProductPage() {
                       <Th>Unit</Th>
                       <Th align="right">Contains</Th>
                       <Th align="right">Price</Th>
-                      <Th>Barcode</Th>
                     </tr>
                   </thead>
                   <tbody>
@@ -183,7 +169,6 @@ export default function ProductPage() {
                           {qty(u.factor)} {p.unitName}
                         </Td>
                         <Td align="right">{money(u.price, false)}</Td>
-                        <Td className="font-mono text-xs">{u.barcode ?? "—"}</Td>
                       </tr>
                     ))}
                   </tbody>
@@ -196,24 +181,6 @@ export default function ProductPage() {
               // eslint-disable-next-line @next/next/no-img-element
               <img src={fileUrl(p.imageFileId) ?? ""} alt={p.name} className="glass aspect-square w-full object-cover" />
             )}
-            <Panel title="Barcodes">
-              {p.barcodes.length === 0 ? (
-                <div className="space-y-3 text-sm text-muted">
-                  <p>No barcode yet.</p>
-                  {can(P.CATALOG_MANAGE) && (
-                    <Button variant="secondary" onClick={() => generate.mutate()} loading={generate.isPending}>
-                      <Barcode /> Create an in-store barcode
-                    </Button>
-                  )}
-                </div>
-              ) : (
-                <ul className="space-y-1 font-mono text-sm">
-                  {p.barcodes.map((b) => (
-                    <li key={b}>{b}</li>
-                  ))}
-                </ul>
-              )}
-            </Panel>
             <Panel title="Record">
               <DetailList
                 items={[

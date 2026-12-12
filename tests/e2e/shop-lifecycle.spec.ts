@@ -193,7 +193,7 @@ test.describe.serial("shop lifecycle", () => {
 
     await platform.getByRole("button", { name: "Leave support session" }).click();
     await platform.waitForLoadState("networkidle");
-    await expect(platform).toHaveURL(new RegExp(`admin\\.${ROOT_RE}`));
+    await expect(platform).toHaveURL(new RegExp(`${ROOT_RE}/platform`));
   });
 });
 

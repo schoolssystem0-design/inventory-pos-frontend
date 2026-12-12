@@ -1,10 +1,9 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ImagePlus, Plus, Trash2, X } from "lucide-react";
+import { ImagePlus, Plus, Trash2 } from "lucide-react";
 import * as React from "react";
 import { toast } from "sonner";
-import { ScanButton } from "@/components/barcode-scanner";
 import { Button } from "@/components/ui/button";
 import { AmountInput, Checkbox, Field, Input, Select, Textarea } from "@/components/ui/fields";
 import { Panel } from "@/components/ui/layout";
@@ -110,7 +109,6 @@ export function ProductForm({ product, onSaved }: { product?: Product; onSaved: 
   const has = useFeature();
   const client = useQueryClient();
   const [s, setS] = React.useState<State>(() => initial(product));
-  const [newBarcode, setNewBarcode] = React.useState("");
   const [error, setError] = React.useState<ApiError | null>(null);
   const set = <K extends keyof State>(key: K, value: State[K]) => setS((prev) => ({ ...prev, [key]: value }));
   const editing = !!product;
@@ -221,13 +219,6 @@ export function ProductForm({ product, onSaved }: { product?: Product; onSaved: 
     }
   }
 
-  function addBarcode(code: string) {
-    const c = code.trim();
-    if (!c) return;
-    if (!s.barcodes.includes(c)) set("barcodes", [...s.barcodes, c]);
-    setNewBarcode("");
-  }
-
   const err = (name: string) => error?.field(name);
 
   return (
@@ -298,11 +289,6 @@ export function ProductForm({ product, onSaved }: { product?: Product; onSaved: 
                 onChange={(e) => set("weighed", e.target.checked)}
               />
             )}
-            {has("scale_barcodes") && (
-              <Field label="Scale code" hint="The item number in the weighing scale (1–5 digits). Labels from the scale then scan at the till." error={err("scaleCode")}>
-                <Input value={s.scaleCode} onChange={(e) => set("scaleCode", e.target.value.replace(/\D/g, "").slice(0, 5))} inputMode="numeric" className="font-mono" />
-              </Field>
-            )}
           </div>
         </Panel>
 
@@ -337,51 +323,11 @@ export function ProductForm({ product, onSaved }: { product?: Product; onSaved: 
           </div>
         </Panel>
 
-        <Panel title="Barcodes" description="Scan with a USB scanner into the box, use the camera, or type the code">
-          <div className="flex gap-2">
-            <Input
-              value={newBarcode}
-              onChange={(e) => setNewBarcode(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  e.preventDefault();
-                  addBarcode(newBarcode);
-                }
-              }}
-              placeholder="Scan or type a barcode"
-              aria-label="New barcode"
-              className="font-mono"
-            />
-            <Button variant="secondary" onClick={() => addBarcode(newBarcode)} aria-label="Add barcode">
-              <Plus />
-            </Button>
-            <ScanButton onCode={addBarcode} />
-          </div>
-          {err("barcodes") && <p className="mt-2 text-xs text-bad">{err("barcodes")}</p>}
-          {s.barcodes.length > 0 && (
-            <ul className="mt-3 flex flex-wrap gap-2">
-              {s.barcodes.map((code) => (
-                <li key={code} className="flex items-center gap-1 rounded-full bg-raised py-1 pr-1 pl-3 font-mono text-[13px]">
-                  {code}
-                  <button
-                    type="button"
-                    className="rounded-full p-1 text-faint hover:bg-deep hover:text-bad"
-                    aria-label={`Remove barcode ${code}`}
-                    onClick={() => set("barcodes", s.barcodes.filter((b) => b !== code))}
-                  >
-                    <X className="size-3.5" />
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Panel>
-
         {has("pack_units") && (
-          <Panel title="Pack sizes" description="E.g. carton = 24 pieces, box = 10 strips, each with its own price and barcode">
+          <Panel title="Pack sizes" description="E.g. carton = 24 pieces, box = 10 strips, each with its own price">
             <div className="space-y-2">
               {s.packUnits.map((row, i) => (
-                <div key={i} className="grid grid-cols-[1fr_5rem_6rem_1fr_auto] items-center gap-2">
+                <div key={i} className="grid grid-cols-[1fr_5rem_6rem_auto] items-center gap-2">
                   <Select
                     value={row.unitId}
                     aria-label="Pack unit"
@@ -405,13 +351,6 @@ export function ProductForm({ product, onSaved }: { product?: Product; onSaved: 
                     placeholder="Price"
                     aria-label="Pack price"
                     onChange={(e) => set("packUnits", s.packUnits.map((r, j) => (j === i ? { ...r, price: e.target.value } : r)))}
-                  />
-                  <Input
-                    value={row.barcode}
-                    placeholder="Pack barcode"
-                    aria-label="Pack barcode"
-                    className="font-mono"
-                    onChange={(e) => set("packUnits", s.packUnits.map((r, j) => (j === i ? { ...r, barcode: e.target.value } : r)))}
                   />
                   <Button variant="ghost" size="icon" aria-label="Remove pack size" onClick={() => set("packUnits", s.packUnits.filter((_, j) => j !== i))}>
                     <Trash2 />

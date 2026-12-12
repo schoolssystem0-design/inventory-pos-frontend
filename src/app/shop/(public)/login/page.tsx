@@ -17,7 +17,11 @@ export default function ShopLoginPage() {
   const router = useRouter();
   const client = useQueryClient();
   const shopHref = useShopPublicHref();
-  const code = useBrowserValue(currentShopCode, null);
+  const urlCode = useBrowserValue(currentShopCode, null);
+  const [typedCode, setTypedCode] = useState("");
+  const typed = typedCode.trim().toLowerCase();
+  // On /login the shop code is typed; on /s/<code>/login it comes from the address.
+  const code = urlCode ?? (/^[a-z0-9]([a-z0-9-]{0,28}[a-z0-9])?$/.test(typed) && typed.length >= 2 ? typed : null);
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [totp, setTotp] = useState("");
@@ -57,7 +61,7 @@ export default function ShopLoginPage() {
     }
   }
 
-  if (shop.isError) {
+  if (shop.isError && urlCode) {
     return (
       <AuthCard title="Shop not found" subtitle={code ?? undefined}>
         <p className="text-sm text-muted">This address does not belong to a shop. Check the link you were given.</p>
@@ -74,13 +78,29 @@ export default function ShopLoginPage() {
         </p>
       )}
       <form onSubmit={submit} className="space-y-4">
+        {!urlCode && (
+          <Field
+            label="Shop code"
+            hint={shop.isError ? undefined : "Given to you by your shop owner, e.g. alimobiles"}
+            error={shop.isError ? "No shop has this code" : undefined}
+          >
+            <Input
+              value={typedCode}
+              onChange={(e) => setTypedCode(e.target.value)}
+              autoCapitalize="none"
+              autoComplete="organization"
+              autoFocus
+              required
+            />
+          </Field>
+        )}
         <Field label="Username">
           <Input
             value={username}
             onChange={(e) => setUsername(e.target.value)}
             autoComplete="username"
             autoCapitalize="none"
-            autoFocus
+            autoFocus={!!urlCode}
             required
             disabled={!!blocked}
           />
@@ -108,14 +128,16 @@ export default function ShopLoginPage() {
           </Field>
         )}
         <FormError message={error} />
-        <Button type="submit" className="w-full" loading={busy} disabled={!!blocked}>
+        <Button type="submit" className="w-full" loading={busy} disabled={!!blocked || !code}>
           Sign in
         </Button>
         <div className="space-y-2 text-center text-sm">
           <p>
-            <Link href={shopHref("/forgot-password")} className="font-medium text-aqua hover:underline">
-              Forgot or reset password
-            </Link>
+            {code && (
+              <Link href={urlCode ? shopHref("/forgot-password") : shopUrl(code, "/forgot-password")} className="font-medium text-aqua hover:underline">
+                Forgot or reset password
+              </Link>
+            )}
           </p>
           <p className="text-xs text-faint">
             First time signing in? Use the <strong className="font-normal text-muted">setup link</strong> from your welcome email. If it

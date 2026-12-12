@@ -12,7 +12,7 @@ export type ShopContext = Schemas["ShopContext"];
 
 export const CONTEXT_KEY = ["shop-context"] as const;
 
-/** GET /shop/context: who is signed in, permissions, modules, branches, plan, banners. */
+/** GET /shop/context: who is signed in, permissions, modules, branches, banners. */
 export function useShopContextQuery() {
   return useQuery({
     queryKey: CONTEXT_KEY,

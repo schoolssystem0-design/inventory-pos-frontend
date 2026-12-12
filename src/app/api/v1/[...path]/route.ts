@@ -2,7 +2,7 @@ import { type NextRequest } from "next/server";
 
 /**
  * Same-origin proxy to the Spring Boot API (as in the school system). The browser only talks to its own host, so the
- * session cookie stays host-only per shop subdomain and no CORS is needed. API_PROXY_TARGET is the API origin
+ * session cookie stays host-only and no CORS is needed. API_PROXY_TARGET is the API origin
  * (Railway private or public URL); locally it defaults to http://localhost:8080.
  */
 function backendOrigin(): string {

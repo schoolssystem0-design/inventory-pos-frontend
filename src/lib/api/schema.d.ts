@@ -1668,22 +1668,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/platform/plans": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["plans_1"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/platform/settings": {
         parameters: {
             query?: never;
@@ -1876,22 +1860,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/platform/shops/{id}/plan-change": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["changePlan"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/platform/shops/{id}/reactivate": {
         parameters: {
             query?: never;
@@ -1902,6 +1870,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["reactivate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/shops/{id}/roles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listShopRoles"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1950,6 +1934,54 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["suspend"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/shops/{id}/users": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listShopUsers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/shops/{shopId}/users/{userId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["updateShopUser"];
+        trace?: never;
+    };
+    "/api/v1/platform/shops/{shopId}/users/{userId}/reset-password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["resetShopUserPassword"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4954,7 +4986,6 @@ export interface components {
             periodFrom: string;
             /** Format: date */
             periodTo: string;
-            planName: string;
             shopCode: string;
             /** Format: int64 */
             shopId: number;
@@ -4965,8 +4996,6 @@ export interface components {
         JobResult: {
             /** Format: int32 */
             invoicesMade: number;
-            /** Format: int32 */
-            plansApplied: number;
             /** Format: int32 */
             remindersSent: number;
             /** Format: int32 */
@@ -5036,20 +5065,6 @@ export interface components {
             docType: string;
             /** Format: int64 */
             id: number;
-        };
-        Limits: {
-            /** Format: int32 */
-            branches: number;
-            /** Format: int32 */
-            products: number;
-            /** Format: int32 */
-            smsPerMonth: number;
-            /** Format: int32 */
-            storageMb: number;
-            /** Format: int32 */
-            tills: number;
-            /** Format: int32 */
-            users: number;
         };
         LoginEventView: {
             /** Format: date-time */
@@ -5133,7 +5148,6 @@ export interface components {
             label: string;
         };
         ModuleState: {
-            allowedByPlan: boolean;
             enabled: boolean;
             key: string;
             label: string;
@@ -5201,7 +5215,6 @@ export interface components {
             ownerPhone?: string;
             ownerUsername?: string;
             phone?: string;
-            planKey?: string;
             price?: string;
             receiptLanguage?: string;
             removedModules?: string[];
@@ -5697,47 +5710,6 @@ export interface components {
             password?: string;
             pin?: string;
         };
-        PlanChange: {
-            cycle?: string;
-            planKey?: string;
-        };
-        PlanChangeResult: {
-            effect: string;
-            /** Format: date */
-            effectiveOn: string;
-            invoice: components["schemas"]["InvoiceView"];
-            planKey: string;
-        };
-        PlanInfo: {
-            key: string;
-            limits: components["schemas"]["Limits"];
-            name: string;
-            usage: components["schemas"]["Usage"];
-        };
-        PlanView: {
-            active: boolean;
-            customDomain: boolean;
-            /** Format: int64 */
-            id: number;
-            key: string;
-            /** Format: int32 */
-            maxBranches: number;
-            /** Format: int32 */
-            maxProducts: number;
-            /** Format: int32 */
-            maxTills: number;
-            /** Format: int32 */
-            maxUsers: number;
-            name: string;
-            phase1ModulesOnly: boolean;
-            priceMonth: string;
-            priceYear: string;
-            setupFee: string;
-            /** Format: int32 */
-            smsPerMonth: number;
-            /** Format: int32 */
-            storageMb: number;
-        };
         PlatformAuditEntry: {
             action: string;
             actorName: string;
@@ -5753,9 +5725,9 @@ export interface components {
         };
         PlatformLoginRequest: {
             email: string;
+            emailCode?: string;
             password: string;
             totpCode?: string;
-            emailCode?: string;
         };
         PlatformLoginResponse: {
             enrolmentRequired: boolean;
@@ -6468,6 +6440,9 @@ export interface components {
             shopCode?: string;
             username?: string;
         };
+        ResetShopPasswordRequest: {
+            byLink?: boolean;
+        };
         ReturnInput: {
             lines?: components["schemas"]["ReturnLineInput"][];
             reason?: string;
@@ -6918,7 +6893,6 @@ export interface components {
             branches: components["schemas"]["BranchInfo"][];
             modules: components["schemas"]["ModuleInfo"][];
             permissions: string[];
-            plan: components["schemas"]["PlanInfo"];
             settings: components["schemas"]["SettingsInfo"];
             shop: components["schemas"]["ShopInfo"];
             support: components["schemas"]["SupportInfo"];
@@ -6960,8 +6934,6 @@ export interface components {
             nextDueOn: string;
             ownerName: string;
             phone: string;
-            planKey: string;
-            planName: string;
             status: string;
             /** Format: date */
             trialEndsOn: string;
@@ -6980,7 +6952,6 @@ export interface components {
             email: string;
             /** Format: int64 */
             id: number;
-            limits: components["schemas"]["Limits"];
             modules: components["schemas"]["ModuleState"][];
             name: string;
             notes: string;
@@ -7112,7 +7083,6 @@ export interface components {
             discount?: string;
             /** Format: date */
             nextDueOn?: string;
-            planKey?: string;
             price?: string;
         };
         SubscriptionView: {
@@ -7120,8 +7090,6 @@ export interface components {
             discount: string;
             /** Format: date */
             nextDueOn: string;
-            planKey: string;
-            planName: string;
             price: string;
             setupFee: string;
             /** Format: date */
@@ -10428,26 +10396,6 @@ export interface operations {
             };
         };
     };
-    plans_1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["PlanView"][];
-                };
-            };
-        };
-    };
     settings: {
         parameters: {
             query?: never;
@@ -10523,7 +10471,6 @@ export interface operations {
             query?: {
                 q?: string;
                 type?: string;
-                plan?: string;
                 status?: string;
                 city?: string;
                 page?: number;
@@ -10822,32 +10769,6 @@ export interface operations {
             };
         };
     };
-    changePlan: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PlanChange"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["PlanChangeResult"];
-                };
-            };
-        };
-    };
     reactivate: {
         parameters: {
             query?: never;
@@ -10866,6 +10787,28 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ShopProfile"];
+                };
+            };
+        };
+    };
+    listShopRoles: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RoleView"][];
                 };
             };
         };
@@ -10942,6 +10885,87 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ShopProfile"];
+                };
+            };
+        };
+    };
+    listShopUsers: {
+        parameters: {
+            query?: {
+                q?: string;
+                status?: string;
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PageResponseUserView"];
+                };
+            };
+        };
+    };
+    updateShopUser: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                shopId: number;
+                userId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UserInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["UserView"];
+                };
+            };
+        };
+    };
+    resetShopUserPassword: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                shopId: number;
+                userId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ResetShopPasswordRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PasswordReset"];
                 };
             };
         };

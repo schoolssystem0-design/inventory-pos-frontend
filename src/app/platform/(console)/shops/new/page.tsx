@@ -10,13 +10,13 @@ import { Button } from "@/components/ui/button";
 import { AmountInput, Checkbox, Field, Input, Select, Textarea } from "@/components/ui/fields";
 import { PageHeader, Panel } from "@/components/ui/layout";
 import { ApiError, api, type Schemas } from "@/lib/api/client";
-import { money, plural } from "@/lib/format";
-import { consoleHref, rewriteLegacyShopLink, rootDomain, stripPort, usePathBasedRouting } from "@/lib/routing";
+import { plural } from "@/lib/format";
+import { consoleHref } from "@/lib/routing";
 
 type NewShop = Schemas["NewShop"];
 type Created = Schemas["ShopCreated"];
 
-const STEPS = ["Business", "Shop type", "Plan", "Starting data", "Owner"] as const;
+const STEPS = ["Business", "Shop type", "Pricing", "Starting data", "Owner"] as const;
 
 /** PLT-08: the five-step shop creation wizard. Nothing is saved until the last step. */
 export default function NewShopPage() {
@@ -32,7 +32,6 @@ export default function NewShopPage() {
     typeKey: "",
     extraModules: [] as string[],
     removedModules: [] as string[],
-    planKey: "business",
     cycle: "MONTH",
     price: "",
     discount: "",
@@ -54,7 +53,6 @@ export default function NewShopPage() {
   const [created, setCreated] = React.useState<Created | null>(null);
 
   const types = useQuery({ queryKey: ["shop-types"], queryFn: () => api<Schemas["ShopTypeView"][]>("/platform/shop-types") });
-  const plans = useQuery({ queryKey: ["plans"], queryFn: () => api<Schemas["PlanView"][]>("/platform/plans") });
   const catalogue = useQuery({ queryKey: ["module-catalogue"], queryFn: () => api<{ key: string; label: string; phase: number }[]>("/platform/modules") });
 
   const [debouncedCode, setDebouncedCode] = React.useState("");
@@ -69,7 +67,6 @@ export default function NewShopPage() {
   });
 
   const type = types.data?.find((t) => t.key === s.typeKey);
-  const plan = plans.data?.find((p) => p.key === s.planKey);
   const labelOf = (key: string) => catalogue.data?.find((m) => m.key === key)?.label ?? key;
 
   const create = useMutation({
@@ -85,9 +82,8 @@ export default function NewShopPage() {
         typeKey: s.typeKey,
         extraModules: s.extraModules,
         removedModules: s.removedModules,
-        planKey: s.planKey,
         cycle: s.cycle,
-        price: s.price || undefined,
+        price: s.price,
         discount: s.discount || undefined,
         setupFee: s.setupFee || undefined,
         trialDays: Number(s.trialDays || 0),
@@ -110,7 +106,7 @@ export default function NewShopPage() {
       setError(err);
       toast.error(e instanceof Error ? e.message : "Could not create the shop");
       const field = err?.fieldErrors[0]?.field ?? (err?.code === "code_taken" ? "code" : "");
-      const stepOf: Record<string, number> = { code: 0, name: 0, email: 0, typeKey: 1, extraModules: 1, removedModules: 1, planKey: 2, cycle: 2, price: 2, discount: 2, setupFee: 2, trialDays: 2, taxMode: 3, taxRate: 3, receiptLanguage: 3, ownerName: 4, ownerEmail: 4, username: 4 };
+      const stepOf: Record<string, number> = { code: 0, name: 0, email: 0, typeKey: 1, extraModules: 1, removedModules: 1, cycle: 2, price: 2, discount: 2, setupFee: 2, trialDays: 2, taxMode: 3, taxRate: 3, receiptLanguage: 3, ownerName: 4, ownerEmail: 4, username: 4 };
       if (field in stepOf) setStep(stepOf[field]);
     },
   });
@@ -118,7 +114,7 @@ export default function NewShopPage() {
   const canNext = [
     s.name.trim() && s.code.trim() && check.data?.available !== false,
     !!s.typeKey,
-    !!s.planKey,
+    s.price.trim().length > 0,
     true,
     s.ownerName.trim().length > 0,
   ][step];
@@ -136,11 +132,11 @@ export default function NewShopPage() {
               Send this one-time link to the owner (valid 48 hours). {created.ownerSetup.emailed ? "It was also emailed to them." : "It was not emailed."}
             </p>
             <div className="flex gap-2">
-              <Input readOnly value={rewriteLegacyShopLink(created.ownerSetup.link)} className="font-mono text-xs" aria-label="Owner setup link" />
+              <Input readOnly value={created.ownerSetup.link} className="font-mono text-xs" aria-label="Owner setup link" />
               <Button
                 variant="secondary"
                 onClick={() => {
-                  navigator.clipboard?.writeText(rewriteLegacyShopLink(created.ownerSetup.link));
+                  navigator.clipboard?.writeText(created.ownerSetup.link);
                   toast.success("Copied");
                 }}
               >
@@ -197,9 +193,7 @@ export default function NewShopPage() {
                 check.data?.available === false
                   ? undefined
                   : s.code
-                    ? usePathBasedRouting()
-                      ? `Shop URL: /s/${s.code.toLowerCase()}/login`
-                      : `Address: ${s.code.toLowerCase()}.${stripPort(rootDomain())}`
+                    ? `Shop URL: /s/${s.code.toLowerCase()}/login`
                     : check.data?.suggestion
                       ? `Suggestion: ${check.data.suggestion}`
                       : "Small letters, numbers and dashes"
@@ -273,23 +267,6 @@ export default function NewShopPage() {
 
         {step === 2 && (
           <div className="space-y-5">
-            <div className="grid gap-3 sm:grid-cols-3">
-              {plans.data?.filter((p) => p.active).map((p) => (
-                <button
-                  key={p.key}
-                  onClick={() => set("planKey", p.key)}
-                  aria-pressed={s.planKey === p.key}
-                  className={cn("tile p-4 text-left", s.planKey === p.key && "bg-aqua/15 shadow-[inset_0_0_0_2px_var(--color-aqua)]")}
-                >
-                  <p className="font-semibold">{p.name}</p>
-                  <p className="mt-1 font-mono text-lg">{money(p.priceMonth)}</p>
-                  <p className="text-xs text-faint">a month · {money(p.priceYear)} a year</p>
-                  <p className="mt-2 text-xs text-muted">
-                    {p.maxUsers ?? "Any number of"} users · {p.maxBranches ?? "any"} branches · {p.maxProducts?.toLocaleString() ?? "unlimited"} products
-                  </p>
-                </button>
-              ))}
-            </div>
             <div className="grid gap-4 sm:grid-cols-3">
               <Field label="Billing">
                 <Select value={s.cycle} onChange={(e) => set("cycle", e.target.value)}>
@@ -297,13 +274,13 @@ export default function NewShopPage() {
                   <option value="YEAR">Yearly</option>
                 </Select>
               </Field>
-              <Field label="Price (Rs)" hint={plan ? `List price ${money(s.cycle === "YEAR" ? plan.priceYear : plan.priceMonth)}` : undefined} error={error?.field("price")}>
-                <AmountInput value={s.price} onChange={(e) => set("price", e.target.value)} placeholder="List price" />
+              <Field label={s.cycle === "YEAR" ? "Price per year (Rs)" : "Price per month (Rs)"} hint="What this shop pays; decided by you" error={error?.field("price")}>
+                <AmountInput value={s.price} onChange={(e) => set("price", e.target.value)} placeholder="e.g. 3000" />
               </Field>
               <Field label="Discount (Rs)" error={error?.field("discount")}>
                 <AmountInput value={s.discount} onChange={(e) => set("discount", e.target.value)} />
               </Field>
-              <Field label="Setup fee (Rs)" hint={plan ? `Usual ${money(plan.setupFee)}` : undefined} error={error?.field("setupFee")}>
+              <Field label="Setup fee (Rs)" hint="One-time; leave empty for none" error={error?.field("setupFee")}>
                 <AmountInput value={s.setupFee} onChange={(e) => set("setupFee", e.target.value)} />
               </Field>
               <Field label="Free trial (days)" hint="0 = start paid now" error={error?.field("trialDays")}>
@@ -363,7 +340,7 @@ export default function NewShopPage() {
             <div className="rounded-xl bg-deep p-4 text-sm text-muted sm:col-span-2">
               <p className="font-semibold text-ink">{s.name || "New shop"}</p>
               <p>
-                {type?.name ?? "—"} · {plan?.name ?? "—"} ({s.cycle === "YEAR" ? "yearly" : "monthly"}) · {s.trialDays || 0}-day trial ·{" "}
+                {type?.name ?? "—"} · {s.price ? `Rs ${s.price}` : "no price"} ({s.cycle === "YEAR" ? "yearly" : "monthly"}) · {s.trialDays || 0}-day trial ·{" "}
                 {plural(s.branches.split("\n").filter((b) => b.trim()).length, "branch", "branches")}
               </p>
             </div>

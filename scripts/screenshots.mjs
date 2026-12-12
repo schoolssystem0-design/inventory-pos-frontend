@@ -80,8 +80,6 @@ async function shot(page, name) {
   await shot(page, "22-platform-wizard-type");
   await page.goto(base + "/types");
   await shot(page, "23-platform-types");
-  await page.goto(base + "/plans");
-  await shot(page, "24-platform-plans");
 }
 
 // Phone

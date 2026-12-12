@@ -15,7 +15,7 @@ import { P, useCan, useRefreshContext } from "@/lib/shop-context";
 type Branch = Schemas["BranchView"];
 type BranchForm = { id?: number; name: string; code: string; kind: string; address: string; phone: string };
 
-/** Branches, godowns and their tills (SET-02). Plan limits apply (BIL-08). */
+/** Branches, godowns and their tills (SET-02). */
 export default function BranchesPage() {
   const can = useCan();
   const client = useQueryClient();

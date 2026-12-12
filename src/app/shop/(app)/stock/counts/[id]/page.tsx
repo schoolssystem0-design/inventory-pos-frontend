@@ -7,7 +7,6 @@ import { useParams } from "next/navigation";
 import * as React from "react";
 import { toast } from "sonner";
 import { useApproval } from "@/components/approval";
-import { ScanButton } from "@/components/barcode-scanner";
 import { Status } from "@/components/status";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/dialog";
@@ -162,9 +161,8 @@ export default function CountPage() {
           >
             <div className="relative flex-1">
               <ScanLine className="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-faint" aria-hidden />
-              <Input value={scan} onChange={(e) => setScan(e.target.value)} placeholder="Scan an item — each scan adds 1" className="h-12 pl-10 text-lg" autoFocus aria-label="Scan to count" />
+              <Input value={scan} onChange={(e) => setScan(e.target.value)} placeholder="Type an item name or SKU — each entry adds 1" className="h-12 pl-10 text-lg" autoFocus aria-label="Scan to count" />
             </div>
-            <ScanButton onCode={scanned} />
           </form>
         </Panel>
       )}

@@ -14,7 +14,7 @@ import { api, type Schemas } from "@/lib/api/client";
 import { date, label } from "@/lib/format";
 import { consoleHref } from "@/lib/routing";
 
-/** PLT-07: every shop, searchable by name, code, owner or phone and filtered by type, plan, status and city. */
+/** PLT-07: every shop, searchable by name, code, owner or phone and filtered by type, status and city. */
 export default function ShopsPage() {
   return (
     <Suspense fallback={<TableSkeleton />}>
@@ -28,12 +28,10 @@ function Shops() {
   const params = useSearchParams();
   const [q, setQ] = React.useState("");
   const [type, setType] = React.useState("");
-  const [plan, setPlan] = React.useState("");
   const [status, setStatus] = React.useState(params.get("status") ?? "");
   const [page, setPage] = React.useState(0);
   const types = useQuery({ queryKey: ["shop-types"], queryFn: () => api<Schemas["ShopTypeView"][]>("/platform/shop-types") });
-  const plans = useQuery({ queryKey: ["plans"], queryFn: () => api<Schemas["PlanView"][]>("/platform/plans") });
-  const query = new URLSearchParams({ page: String(page), size: "50", q, type, plan, status });
+  const query = new URLSearchParams({ page: String(page), size: "50", q, type, status });
   const shops = useQuery({
     queryKey: ["platform-shops", query.toString()],
     queryFn: () => api<Schemas["PageResponseShopListItem"]>(`/platform/shops?${query}`),
@@ -67,14 +65,6 @@ function Shops() {
               </option>
             ))}
           </Select>
-          <Select value={plan} onChange={(e) => { setPlan(e.target.value); setPage(0); }} className="w-full sm:w-auto sm:min-w-[8.5rem]" aria-label="Plan">
-            <option value="">All plans</option>
-            {plans.data?.map((p) => (
-              <option key={p.key} value={p.key}>
-                {p.name}
-              </option>
-            ))}
-          </Select>
           <Select value={status} onChange={(e) => { setStatus(e.target.value); setPage(0); }} className="w-full sm:w-auto sm:min-w-[8.5rem]" aria-label="Status">
             <option value="">All statuses</option>
             {["TRIAL", "ACTIVE", "GRACE", "READ_ONLY", "SUSPENDED", "CLOSED"].map((s) => (
@@ -95,7 +85,6 @@ function Shops() {
                 <tr>
                   <Th>Shop</Th>
                   <Th>Type</Th>
-                  <Th>Plan</Th>
                   <Th>Owner</Th>
                   <Th>Next due</Th>
                   <Th>Status</Th>
@@ -114,7 +103,6 @@ function Shops() {
                       </p>
                     </Td>
                     <Td className="text-muted">{s.typeName}</Td>
-                    <Td className="text-muted">{s.planName}</Td>
                     <Td className="text-muted">
                       {s.ownerName}
                       {s.phone && <p className="text-xs text-faint">{s.phone}</p>}

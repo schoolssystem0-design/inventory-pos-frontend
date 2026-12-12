@@ -14,17 +14,22 @@ import { ImportResultView } from "@/features/catalog/import-result";
 import { ApiError, api, errorMessage, type Schemas } from "@/lib/api/client";
 import { date, dateTime, label, money } from "@/lib/format";
 import { consoleHref } from "@/lib/routing";
+import { BillingTab } from "./billing-tab";
 import { ShopUsersTab } from "./shop-users-tab";
 
 type Profile = Schemas["ShopProfile"];
-type Tab = "overview" | "modules" | "subscription" | "owner" | "users" | "import" | "danger";
+type Tab = "overview" | "modules" | "subscription" | "invoices" | "owner" | "users" | "import" | "danger";
 
-/** PLT-10..18: one shop's profile, modules, plan, owner access, support session and closing. */
+/** PLT-10..18: one shop's profile, modules, price, owner access, support session and closing. */
 export default function ShopProfilePage() {
   const { id } = useParams<{ id: string }>();
   const cap = useCapability();
   const client = useQueryClient();
-  const [tab, setTab] = React.useState<Tab>("overview");
+  const [tab, setTab] = React.useState<Tab>(() => {
+    // ?tab=invoices opens that tab straight away (used by the overdue list).
+    const wanted = typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("tab");
+    return wanted === "invoices" ? "invoices" : "overview";
+  });
   const profile = useQuery({ queryKey: ["platform-shop", id], queryFn: () => api<Profile>(`/platform/shops/${id}`) });
   const update = (p: Profile) => {
     client.setQueryData(["platform-shop", id], p);
@@ -33,7 +38,6 @@ export default function ShopProfilePage() {
   if (profile.isPending) return <Skeleton className="h-96" />;
   if (profile.isError) return <ErrorState message={errorMessage(profile.error)} onRetry={() => profile.refetch()} />;
   const p = profile.data;
-  const usage = (n: number, max?: number | null) => (max == null ? `${n}` : `${n} of ${max}`);
 
   return (
     <>
@@ -57,16 +61,18 @@ export default function ShopProfilePage() {
         tabs={[
           { value: "overview", label: "Overview" },
           { value: "modules", label: "Features" },
-          { value: "subscription", label: "Plan and billing" },
+          { value: "subscription", label: "Price and billing" },
+          { value: "invoices", label: "Invoices and payments" },
           { value: "owner", label: "Owner" },
           { value: "users", label: "Users" },
           { value: "import", label: "Import products", hidden: !cap("platform.import") },
           { value: "danger", label: "Suspend or close", hidden: !cap("platform.shops.manage") && !cap("platform.billing") && !cap("platform.shops.delete") },
         ]}
       />
-      {tab === "overview" && <Overview p={p} onSaved={update} canEdit={cap("platform.shops.manage")} usage={usage} />}
+      {tab === "overview" && <Overview p={p} onSaved={update} canEdit={cap("platform.shops.manage")} />}
       {tab === "modules" && <Modules p={p} onSaved={update} canEdit={cap("platform.shops.manage")} />}
       {tab === "subscription" && <Subscription p={p} onSaved={update} canEdit={cap("platform.shops.manage") || cap("platform.billing")} />}
+      {tab === "invoices" && <BillingTab shop={p} canBill={cap("platform.billing") || cap("platform.shops.manage")} canManage={cap("platform.shops.manage")} />}
       {tab === "owner" && (
         <Owner
           p={p}
@@ -82,7 +88,7 @@ export default function ShopProfilePage() {
   );
 }
 
-function Overview({ p, onSaved, canEdit, usage }: { p: Profile; onSaved: (p: Profile) => void; canEdit: boolean; usage: (n: number, max?: number | null) => string }) {
+function Overview({ p, onSaved, canEdit }: { p: Profile; onSaved: (p: Profile) => void; canEdit: boolean }) {
   const [form, setForm] = React.useState({ name: p.name, city: p.city ?? "", phone: p.phone ?? "", email: p.email ?? "", address: p.address ?? "", ntn: p.ntn ?? "", ownerName: p.ownerName, notes: p.notes ?? "" });
   const save = useMutation({
     mutationFn: () => api<Profile>(`/platform/shops/${p.id}`, { method: "PATCH", body: form }),
@@ -131,10 +137,10 @@ function Overview({ p, onSaved, canEdit, usage }: { p: Profile; onSaved: (p: Pro
         <Panel title="Usage">
           <DetailList
             items={[
-              { label: "Users", value: usage(p.usage.users, p.limits.users) },
-              { label: "Branches", value: usage(p.usage.branches, p.limits.branches) },
-              { label: "Products", value: usage(p.usage.products, p.limits.products) },
-              { label: "Tills", value: usage(p.usage.tills, p.limits.tills) },
+              { label: "Users", value: p.usage.users },
+              { label: "Branches", value: p.usage.branches },
+              { label: "Products", value: p.usage.products },
+              { label: "Tills", value: p.usage.tills },
             ]}
           />
         </Panel>
@@ -191,7 +197,6 @@ function Modules({ p, onSaved, canEdit }: { p: Profile; onSaved: (p: Profile) =>
               <p className="text-xs text-faint">
                 {m.standard ? "Standard" : m.offered ? "Optional" : "Not usual for this type"}
                 {m.source && ` · set by ${m.source.toLowerCase()}`}
-                {!m.allowedByPlan && " · not in the plan"}
                 {m.phase > 1 && " · built in a later release"}
               </p>
             </div>
@@ -204,13 +209,11 @@ function Modules({ p, onSaved, canEdit }: { p: Profile; onSaved: (p: Profile) =>
 }
 
 function Subscription({ p, onSaved, canEdit }: { p: Profile; onSaved: (p: Profile) => void; canEdit: boolean }) {
-  const plans = useQuery({ queryKey: ["plans"], queryFn: () => api<Schemas["PlanView"][]>("/platform/plans") });
   const sub = p.subscription;
-  const [form, setForm] = React.useState({ planKey: sub?.planKey ?? "", cycle: sub?.cycle ?? "MONTH", price: sub?.price ?? "", discount: sub?.discount ?? "", nextDueOn: sub?.nextDueOn ?? "" });
+  const [form, setForm] = React.useState({ cycle: sub?.cycle ?? "MONTH", price: sub?.price ?? "", discount: sub?.discount ?? "", nextDueOn: sub?.nextDueOn ?? "" });
   const save = useMutation({
     mutationFn: () => {
       const body: Schemas["SubscriptionUpdate"] = {};
-      if (form.planKey !== sub?.planKey) body.planKey = form.planKey;
       if (form.cycle !== sub?.cycle) body.cycle = form.cycle;
       if (form.price !== sub?.price) body.price = form.price;
       if (form.discount !== sub?.discount) body.discount = form.discount;
@@ -219,30 +222,21 @@ function Subscription({ p, onSaved, canEdit }: { p: Profile; onSaved: (p: Profil
     },
     onSuccess: (r) => {
       onSaved(r);
-      setForm({ planKey: r.subscription?.planKey ?? "", cycle: r.subscription?.cycle ?? "MONTH", price: r.subscription?.price ?? "", discount: r.subscription?.discount ?? "", nextDueOn: r.subscription?.nextDueOn ?? "" });
+      setForm({ cycle: r.subscription?.cycle ?? "MONTH", price: r.subscription?.price ?? "", discount: r.subscription?.discount ?? "", nextDueOn: r.subscription?.nextDueOn ?? "" });
       toast.success("Subscription saved");
     },
     onError: (e) => toast.error(errorMessage(e)),
   });
   return (
-    <Panel title="Plan and billing" description="Invoices, payments and reminders arrive in Stage 3; the plan and price are set here">
+    <Panel title="Price and billing" description="You decide what this shop pays. A new price applies from the next invoice.">
       <fieldset disabled={!canEdit} className="grid gap-4 sm:grid-cols-3">
-        <Field label="Plan" hint="Changing the plan re-applies its feature rules">
-          <Select value={form.planKey} onChange={(e) => setForm({ ...form, planKey: e.target.value, price: "" })}>
-            {plans.data?.map((pl) => (
-              <option key={pl.key} value={pl.key}>
-                {pl.name}
-              </option>
-            ))}
-          </Select>
-        </Field>
         <Field label="Billing">
-          <Select value={form.cycle} onChange={(e) => setForm({ ...form, cycle: e.target.value, price: "" })}>
+          <Select value={form.cycle} onChange={(e) => setForm({ ...form, cycle: e.target.value })}>
             <option value="MONTH">Monthly</option>
             <option value="YEAR">Yearly</option>
           </Select>
         </Field>
-        <Field label="Price (Rs)" hint="Empty = list price">
+        <Field label={form.cycle === "YEAR" ? "Price per year (Rs)" : "Price per month (Rs)"}>
           <AmountInput value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} />
         </Field>
         <Field label="Discount (Rs)">

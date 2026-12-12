@@ -27,7 +27,7 @@ export default function OverviewPage() {
           href={consoleHref("/shops?status=ACTIVE")}
         />
         <StatCard label="Monthly recurring" value={money(o.monthlyRecurringRevenue)} tone="good" />
-        <StatCard label="Overdue" value={money(o.overdueAmount)} hint={plural(o.overdueShops, "shop")} tone={o.overdueShops ? "warn" : undefined} />
+        <StatCard label="Overdue" value={money(o.overdueAmount)} hint={plural(o.overdueShops, "shop")} href={consoleHref("/overdue")} tone={o.overdueShops ? "warn" : undefined} />
       </div>
       <div className="mt-5 grid gap-5 lg:grid-cols-2">
         <Panel title="Shops by type">

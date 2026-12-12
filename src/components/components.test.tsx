@@ -16,7 +16,7 @@ describe("navigation", () => {
     expect(labels).not.toContain("Import from Excel");
 
     const owner = visibleNav(() => true).flatMap((g) => g.items.map((i) => i.label));
-    expect(owner).toEqual(expect.arrayContaining(["Users", "Settings", "Change prices", "Barcode labels"]));
+    expect(owner).toEqual(expect.arrayContaining(["Users", "Settings", "Change prices"]));
   });
 });
 

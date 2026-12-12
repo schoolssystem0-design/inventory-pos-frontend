@@ -32,7 +32,7 @@ export default function HomePage() {
     <>
       <PageHeader
         title={`Hello, ${shop.user.displayName.split(" ")[0]}`}
-        description={`${shop.shop.name} · ${shop.shop.typeName} · ${label(shop.shop.status)} · ${shop.plan.name} plan`}
+        description={`${shop.shop.name} · ${shop.shop.typeName} · ${label(shop.shop.status)}`}
         actions={
           <>
             {!shop.user.allBranches && shop.branches.length > 1 && branch && (

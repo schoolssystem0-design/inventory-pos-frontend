@@ -514,7 +514,6 @@ function FeaturesTab({ edit }: { edit: boolean }) {
         <ul className="divide-y divide-line">
           {modules.data?.map((m) => {
             const locked = !m.ownerCanToggle;
-            const blocked = !m.allowedByPlan && !m.enabled;
             return (
               <li key={m.key} className="flex items-center gap-4 px-5 py-3">
                 <div className="min-w-0 flex-1">
@@ -523,11 +522,10 @@ function FeaturesTab({ edit }: { edit: boolean }) {
                     {m.standard ? "Standard for this shop type" : "Optional"}
                     {m.phase > 1 && " · arrives in a later release"}
                     {locked && ` · changed by ${BRAND.support()}`}
-                    {blocked && " · not in your plan"}
                   </p>
                 </div>
                 {m.enabled ? <Badge tone="good">On</Badge> : <Badge>Off</Badge>}
-                <Switch checked={m.enabled} label={m.label} disabled={!edit || locked || blocked || toggle.isPending} onChange={(enabled) => toggle.mutate({ key: m.key, enabled })} />
+                <Switch checked={m.enabled} label={m.label} disabled={!edit || locked || toggle.isPending} onChange={(enabled) => toggle.mutate({ key: m.key, enabled })} />
               </li>
             );
           })}

@@ -6,7 +6,6 @@ import { CheckCircle2, CloudOff, Gift, Minimize2, PauseCircle, Pill, Printer, Re
 import * as React from "react";
 import { toast } from "sonner";
 import { useApproval } from "@/components/approval";
-import { ScanButton } from "@/components/barcode-scanner";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog, Dialog } from "@/components/ui/dialog";
 import { Input, Select } from "@/components/ui/fields";
@@ -426,13 +425,12 @@ function Till({ session, branchId, shopCode }: { session: Session; branchId: num
                   setHighlight((h) => Math.max(h - 1, 0));
                 }
               }}
-              placeholder={fast ? "Scan barcode (3*code for 3)" : "Scan, or type a name, SKU or formula  (F2)"}
+              placeholder={fast ? "Type a name or SKU (3*name for 3)" : "Type a name, SKU or formula  (F2)"}
               aria-label="Scan or search products"
               className={cn("pl-10", fast ? "h-14 text-xl" : "h-12 text-base")}
               autoComplete="off"
             />
           </div>
-          <ScanButton onCode={(code) => enterCode(code)} />
           <Button variant="secondary" size="icon" onClick={() => setFast(!fast)} aria-label={fast ? "Normal till" : "Fast till"} title={fast ? "Normal till" : "Fast till (super store)"}>
             {fast ? <Minimize2 /> : <Zap />}
           </Button>
@@ -815,10 +813,6 @@ function Till({ session, branchId, shopCode }: { session: Session; branchId: num
       {approval.dialog}
     </div>
   );
-
-  function enterCode(code: string) {
-    void enter(code);
-  }
 }
 
 function CartRow({ line, total, offer, onEdit, onQty, onRemove }: { line: CartLine; total: string; offer?: Applied; onEdit: () => void; onQty: (q: string) => void; onRemove: () => void }) {

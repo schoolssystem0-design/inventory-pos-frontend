@@ -1,23 +1,21 @@
 "use client";
 
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { Barcode, Download, FileUp, Percent, Plus, Search } from "lucide-react";
+import { Download, FileUp, Percent, Plus, Search } from "lucide-react";
 import * as React from "react";
 import { toast } from "sonner";
-import { ScanButton } from "@/components/barcode-scanner";
 import { Button, LinkButton } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/fields";
 import { Badge, Empty, ErrorState, PageHeader, Pager, Panel, Table, TableSkeleton, Td, Th } from "@/components/ui/layout";
 import { api, apiBlob, errorMessage, saveBlob, type Schemas } from "@/lib/api/client";
 import { label, money } from "@/lib/format";
-import { P, ShopLink, useCan, useShopHref, useShopRouter } from "@/lib/shop-context";
+import { P, ShopLink, useCan, useShopHref } from "@/lib/shop-context";
 
 const SIZE = 50;
 
 export default function ProductsPage() {
   const can = useCan();
   const toHref = useShopHref();
-  const router = useShopRouter();
   const [q, setQ] = React.useState("");
   const [search, setSearch] = React.useState("");
   const [categoryId, setCategoryId] = React.useState("");
@@ -105,23 +103,12 @@ export default function ProductsPage() {
             <Input
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="Name, SKU, barcode, formula…"
+              placeholder="Name, SKU, formula…"
               aria-label="Search products"
               className="pl-9"
               autoFocus
             />
           </div>
-          <ScanButton
-            onCode={async (code) => {
-              try {
-                const found = await api<Schemas["ProductView"]>(`/products/lookup?code=${encodeURIComponent(code)}`);
-                router.push(`/products/${found.id}`);
-              } catch {
-                setQ(code);
-                toast.info(`No product with barcode ${code}`);
-              }
-            }}
-          />
           <Select value={categoryId} onChange={(e) => { setCategoryId(e.target.value); setPage(0); }} aria-label="Category" className="w-auto min-w-36">
             <option value="">All categories</option>
             {categories.data?.map((c) => (
@@ -151,9 +138,6 @@ export default function ProductsPage() {
               <Button size="sm" variant="ghost" onClick={() => setSelected(new Set())}>
                 Clear
               </Button>
-              <LinkButton size="sm" href={toHref(`/products/labels?ids=${[...selected].join(",")}`)}>
-                <Barcode /> Print labels
-              </LinkButton>
             </div>
           </div>
         )}
@@ -165,7 +149,7 @@ export default function ProductsPage() {
         ) : items.length === 0 ? (
           <Empty
             title={search ? "No products match" : "No products yet"}
-            description={search ? "Try a different word or barcode." : "Add products one by one or import them from Excel."}
+            description={search ? "Try a different word." : "Add products one by one or import them from Excel."}
             action={
               !search && can(P.CATALOG_IMPORT) ? (
                 <LinkButton href={toHref("/products/import")}>
@@ -198,7 +182,6 @@ export default function ProductsPage() {
                   )}
                   <Th>Product</Th>
                   <Th>Category</Th>
-                  <Th>Barcode</Th>
                   {showCost && <Th align="right">Cost</Th>}
                   <Th align="right">Price</Th>
                 </tr>
@@ -229,7 +212,6 @@ export default function ProductsPage() {
                       </div>
                     </Td>
                     <Td className="text-muted">{p.categoryName ?? "—"}</Td>
-                    <Td className="font-mono text-xs text-muted">{p.barcode ?? "—"}</Td>
                     {showCost && <Td align="right" className="text-muted">{money(p.costAvg, false)}</Td>}
                     <Td align="right">{money(p.price, false)}</Td>
                   </tr>

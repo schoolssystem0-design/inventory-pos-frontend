@@ -2,7 +2,7 @@
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { cn } from "cn";
-import { Gauge, LayoutTemplate, LogOut, Menu, Plus, ReceiptText, ScrollText, Settings, Store, UserCog, X } from "lucide-react";
+import { AlertTriangle, Gauge, LayoutTemplate, LogOut, Menu, Plus, ScrollText, Settings, Store, UserCog, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import * as React from "react";
@@ -31,8 +31,8 @@ const NAV = [
   { href: "/", label: "Overview", icon: Gauge, cap: "platform.shops.view" },
   { href: "/shops", label: "Shops", icon: Store, cap: "platform.shops.view" },
   { href: "/shops/new", label: "New shop", icon: Plus, cap: "platform.shops.create" },
+  { href: "/overdue", label: "Overdue", icon: AlertTriangle, cap: "platform.shops.view" },
   { href: "/types", label: "Shop types", icon: LayoutTemplate },
-  { href: "/plans", label: "Plans", icon: ReceiptText },
   { href: "/users", label: "Platform users", icon: UserCog, cap: "platform.admin" },
   { href: "/settings", label: "Settings", icon: Settings },
   { href: "/audit", label: "Audit log", icon: ScrollText, cap: "platform.shops.view" },
@@ -47,7 +47,7 @@ export function PlatformShell({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = React.useState(false);
 
   React.useEffect(() => {
-    if (me.error instanceof ApiError && (me.error.status === 401 || me.error.status === 403)) navigateToPlatformLogin(router);
+    if (me.error instanceof ApiError && (me.error.status === 401 || me.error.status === 403)) navigateToPlatformLogin();
   }, [me.error, router]);
 
   if (!me.data) {
@@ -73,7 +73,7 @@ export function PlatformShell({ children }: { children: React.ReactNode }) {
     }
     resetCsrfToken();
     client.clear();
-    navigateToPlatformLogin(router);
+    navigateToPlatformLogin();
   }
 
   const nav = (

@@ -3,8 +3,8 @@ import { defineConfig, devices } from "@playwright/test";
 /**
  * End-to-end journeys against a running API. Locally: start the API with
  * `cd backend && mvnw spring-boot:test-run "-Dspring-boot.run.main-class=com.selectcode.pos.LocalDevApplication"`
- * then `npm run e2e` (builds and starts the app on :3000). Shops are reached at <code>.localhost:3000 and the
- * platform portal at admin.localhost:3000. To test staging, set E2E_ROOT (e.g. staging.selectcodepos.com).
+ * then `npm run e2e` (builds and starts the app on :3000). Shops are reached at localhost:3000/s/<code> and the
+ * platform portal at localhost:3000/login. To test staging, set E2E_ROOT (e.g. staging.selectcodepos.com).
  */
 export default defineConfig({
   testDir: "./tests/e2e",

@@ -1,19 +1,12 @@
 import type { NextConfig } from "next";
 
 function pathBasedRewrites(): { source: string; destination: string }[] {
-  const root = (process.env.NEXT_PUBLIC_ROOT_DOMAIN ?? "")
-    .replace(/^https?:\/\//, "")
-    .replace(/:\d+$/, "")
-    .toLowerCase();
-  const pathBased = process.env.NEXT_PUBLIC_PATH_ROUTING === "1" || root.endsWith(".vercel.app");
-  if (!pathBased) return [];
   const platform = (p: string) => ({ source: p, destination: `/platform${p === "/" ? "" : p}` });
   return [
-    { source: "/login", destination: "/platform/login" },
+    { source: "/login", destination: "/shop/login" },
     platform("/shops"),
     { source: "/shops/:path*", destination: "/platform/shops/:path*" },
     platform("/types"),
-    platform("/plans"),
     platform("/users"),
     { source: "/users/:path*", destination: "/platform/users/:path*" },
     platform("/settings"),
@@ -36,8 +29,8 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
-  // Lets phones on the same Wi-Fi and *.localhost shop hosts load the dev server.
-  allowedDevOrigins: ["*.localhost", ...(process.env.DEV_ALLOWED_ORIGINS?.split(",") ?? [])],
+  // Lets phones on the same Wi-Fi load the dev server.
+  allowedDevOrigins: process.env.DEV_ALLOWED_ORIGINS?.split(",") ?? [],
   turbopack: {
     rules: {
       "*.css": {

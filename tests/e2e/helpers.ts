@@ -2,12 +2,12 @@ import { createHmac } from "node:crypto";
 import { existsSync, mkdirSync } from "node:fs";
 import { expect, type Browser, type Page } from "@playwright/test";
 
-/** Root domain the app is served on: shops at <code>.<root>, the platform at admin.<root>. */
+/** Host the app is served on: shops at <root>/s/<code>, the platform at <root>/login and <root>/platform. */
 export const ROOT = process.env.E2E_ROOT ?? "localhost:3000";
 const SCHEME = process.env.E2E_SCHEME ?? (ROOT.startsWith("localhost") ? "http" : "https");
 
-export const shopUrl = (code: string, path = "/") => `${SCHEME}://${code}.${ROOT}${path}`;
-export const platformUrl = (path = "/") => `${SCHEME}://admin.${ROOT}${path}`;
+export const shopUrl = (code: string, path = "/") => `${SCHEME}://${ROOT}/s/${code}${path}`;
+export const platformUrl = (path = "/") => `${SCHEME}://${ROOT}${"/platform" + (path === "/" ? "" : path)}`;
 
 /** Local dev seed (backend LocalDevApplication). Override for staging with env vars. */
 export const ADMIN = {

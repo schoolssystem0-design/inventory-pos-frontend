@@ -71,7 +71,7 @@ export default function StockPage() {
           </>
         }
         filters={[
-          { kind: "search", placeholder: "Name, SKU or barcode" },
+          { kind: "search", placeholder: "Name or SKU" },
           ...branchFilter(shop.branches),
           {
             kind: "select",

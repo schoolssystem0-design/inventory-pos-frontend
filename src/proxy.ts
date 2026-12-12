@@ -1,9 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { decideRoute } from "@/lib/routing";
 
-/** Routes each request by host: platform portal, a shop's app, or the landing page (src/lib/routing.ts). */
+/** Routes each request by path: platform portal, a shop's app (/s/<code>), or the landing page (src/lib/routing.ts). */
 export function proxy(request: NextRequest) {
-  const decision = decideRoute(request.headers.get("host") ?? "", request.nextUrl.pathname);
+  const decision = decideRoute(request.nextUrl.pathname);
   switch (decision.kind) {
     case "rewrite": {
       const url = request.nextUrl.clone();
