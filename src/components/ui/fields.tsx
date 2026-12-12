@@ -1,4 +1,7 @@
+"use client";
+
 import { cn } from "cn";
+import { Eye, EyeOff } from "lucide-react";
 import * as React from "react";
 
 /** A labelled form field with an optional hint and error, wired for screen readers. */
@@ -44,8 +47,25 @@ export function Field({
 }
 
 export const Input = React.forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement>>(
-  function Input({ className, ...props }, ref) {
-    return <input ref={ref} className={cn("field", className)} {...props} />;
+  function Input({ className, type, ...props }, ref) {
+    const [shown, setShown] = React.useState(false);
+    if (type !== "password") return <input ref={ref} type={type} className={cn("field", className)} {...props} />;
+    // Every password box gets an eye: closed while hidden, open while the password can be read.
+    const Icon = shown ? Eye : EyeOff;
+    return (
+      <div className="relative">
+        <input ref={ref} type={shown ? "text" : "password"} className={cn("field pr-11", className)} {...props} />
+        <button
+          type="button"
+          className="absolute top-1/2 right-2 -translate-y-1/2 rounded-md p-1.5 text-faint hover:text-aqua"
+          onClick={() => setShown(!shown)}
+          aria-label={shown ? "Hide password" : "Show password"}
+          aria-pressed={shown}
+        >
+          <Icon className="size-4" aria-hidden />
+        </button>
+      </div>
+    );
   },
 );
 
