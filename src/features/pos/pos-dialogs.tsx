@@ -446,7 +446,13 @@ function LineBody({
   const qtyOk = p.kind === "SERIAL" || (p.decimals ? /^\d+(\.\d{1,3})?$/ : /^\d+$/).test(qty);
   const discOk = parseDiscount(discount) !== null;
   const priceOk = isMoney(price);
-  const below = p.minPrice && priceOk && unit === null && toPaisa(price) < toPaisa(p.minPrice);
+  // What one unit really sells for once the typed discount is taken off.
+  const typedDiscount = parseDiscount(discount);
+  const net =
+    priceOk && qtyOk && typedDiscount
+      ? Number(price) * (1 - Number(typedDiscount.percent ?? 0) / 100) - Number(typedDiscount.amount ?? 0) / (Number(qty) || 1)
+      : null;
+  const below = p.minPrice && unit === null && net !== null && net < Number(p.minPrice) - 0.001;
   return (
     <Dialog
       open
@@ -514,10 +520,14 @@ function LineBody({
             </Select>
           </Field>
         )}
-        <Field label="Price" hint={canPrice ? (below ? `Below the lowest price ${money(p.minPrice)} — needs a manager` : undefined) : "A price change asks for a manager's PIN"}>
+        <Field label="Price" hint={[p.minPrice ? `Lowest price ${money(p.minPrice)}` : "", canPrice ? "" : "a price change asks for a manager's PIN"].filter(Boolean).join(" · ") || undefined}>
           <AmountInput value={price} onChange={(e) => setPrice(e.target.value)} />
         </Field>
-        <Field label="Discount" hint='Amount, or percent like "10%"' error={discOk ? undefined : "Not a valid discount"}>
+        <Field
+          label="Discount"
+          hint={below ? `Sells below the lowest price ${money(p.minPrice)} — needs a manager` : 'Amount, or percent like "10%"'}
+          error={discOk ? undefined : "Not a valid discount"}
+        >
           <Input value={discount} onChange={(e) => setDiscount(e.target.value)} placeholder="0" className="text-right font-mono" />
         </Field>
         {(p.kind === "RECIPE" || p.kind === "BUNDLE") && (
