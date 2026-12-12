@@ -10,7 +10,7 @@ import { Field, Input, Select } from "@/components/ui/fields";
 import { Badge, PageHeader, Panel, TableSkeleton } from "@/components/ui/layout";
 import { ApiError, api, errorMessage, type Schemas } from "@/lib/api/client";
 import { label } from "@/lib/format";
-import { P, useCan, useRefreshContext } from "@/lib/shop-context";
+import { P, useCan, useFeature, useRefreshContext } from "@/lib/shop-context";
 
 type Branch = Schemas["BranchView"];
 type BranchForm = { id?: number; name: string; code: string; kind: string; address: string; phone: string };
@@ -21,6 +21,7 @@ export default function BranchesPage() {
   const client = useQueryClient();
   const refresh = useRefreshContext();
   const manage = can(P.BRANCHES_MANAGE);
+  const feature = useFeature();
   const branches = useQuery({ queryKey: ["branches"], queryFn: () => api<Branch[]>("/branches") });
   const tills = useQuery({ queryKey: ["tills"], queryFn: () => api<Schemas["TillView"][]>("/tills") });
   const [editing, setEditing] = React.useState<BranchForm | null>(null);
@@ -69,7 +70,7 @@ export default function BranchesPage() {
         title="Branches and tills"
         description="Every place that holds stock: shop floors, godowns, other branches"
         actions={
-          manage && (
+          manage && feature("multi_branch") && (
             <Button onClick={() => setEditing({ name: "", code: "", kind: "SHOP", address: "", phone: "" })}>
               <Plus /> New branch
             </Button>
