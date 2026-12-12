@@ -45,7 +45,7 @@ export type NavItem = {
   icon: LucideIcon;
   /** Shown when the user has any of these permissions (empty = everyone). */
   anyOf?: string[];
-  /** Shown only when this module is switched on for the shop. */
+  /** Shown only when this module is switched on for the shop. "a|b" means either one. */
   module?: string;
   /** Words the command palette also matches. */
   keywords?: string;
@@ -118,7 +118,7 @@ export const SHOP_NAV: NavGroup[] = [
     label: "Shop",
     items: [
       { href: "/settings", label: "Settings", icon: Settings, anyOf: ["settings.view"], keywords: "tax receipt numbering payment" },
-      { href: "/branches", label: "Branches and tills", icon: Building2, anyOf: ["settings.view", "branches.manage"], keywords: "godown counter" },
+      { href: "/branches", label: "Branches and tills", icon: Building2, anyOf: ["settings.view", "branches.manage"], module: "multi_branch|till_sessions", keywords: "godown counter" },
       { href: "/users", label: "Users", icon: Users, anyOf: ["users.view"], keywords: "staff cashier login" },
       { href: "/roles", label: "Roles", icon: UserCog, anyOf: ["users.view"], keywords: "permissions access" },
       { href: "/security", label: "Activity and logins", icon: History, anyOf: ["audit.view", "login_history.view"], keywords: "audit history log" },
@@ -137,6 +137,6 @@ export const ACCOUNT_ICON = ShieldCheck;
 export function visibleNav(can: (p: string) => boolean, feature: (key: string) => boolean = () => true): NavGroup[] {
   return SHOP_NAV.map((group) => ({
     ...group,
-    items: group.items.filter((item) => (!item.anyOf || item.anyOf.some(can)) && (!item.module || feature(item.module))),
+    items: group.items.filter((item) => (!item.anyOf || item.anyOf.some(can)) && (!item.module || item.module.split("|").some(feature))),
   })).filter((group) => group.items.length > 0);
 }
