@@ -5991,6 +5991,7 @@ export interface components {
             imageFileId: number;
             kind: string;
             name: string;
+            onHand: string;
             price: string;
             sku: string;
             unitName: string;

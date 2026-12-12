@@ -7,8 +7,9 @@ import { toast } from "sonner";
 import { Button, LinkButton } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/fields";
 import { Badge, Empty, ErrorState, PageHeader, Pager, Panel, Table, TableSkeleton, Td, Th } from "@/components/ui/layout";
+import { QuickEdit } from "@/features/catalog/quick-edit";
 import { api, apiBlob, errorMessage, saveBlob, type Schemas } from "@/lib/api/client";
-import { label, money } from "@/lib/format";
+import { label, money, qty } from "@/lib/format";
 import { P, ShopLink, useCan, useShopHref } from "@/lib/shop-context";
 
 const SIZE = 50;
@@ -22,6 +23,7 @@ export default function ProductsPage() {
   const [brandId, setBrandId] = React.useState("");
   const [active, setActive] = React.useState("true");
   const [page, setPage] = React.useState(0);
+  const [quick, setQuick] = React.useState<{ id: number; name: string } | null>(null);
   const [selected, setSelected] = React.useState<Set<number>>(new Set());
 
   React.useEffect(() => {
@@ -184,6 +186,8 @@ export default function ProductsPage() {
                   <Th>Category</Th>
                   {showCost && <Th align="right">Cost</Th>}
                   <Th align="right">Price</Th>
+                  <Th align="right">Stock</Th>
+                  {(can(P.CATALOG_PRICES) || can(P.STOCK_ADJUST)) && <Th />}
                 </tr>
               </thead>
               <tbody>
@@ -214,6 +218,14 @@ export default function ProductsPage() {
                     <Td className="text-muted">{p.categoryName ?? "—"}</Td>
                     {showCost && <Td align="right" className="text-muted">{money(p.costAvg, false)}</Td>}
                     <Td align="right">{money(p.price, false)}</Td>
+                    <Td align="right">{p.kind === "SERVICE" ? "—" : qty(p.onHand)}</Td>
+                    {(can(P.CATALOG_PRICES) || can(P.STOCK_ADJUST)) && (
+                      <Td align="right">
+                        <Button size="sm" variant="secondary" onClick={() => setQuick({ id: p.id, name: p.name })}>
+                          Quick edit
+                        </Button>
+                      </Td>
+                    )}
                   </tr>
                 ))}
               </tbody>
@@ -222,6 +234,7 @@ export default function ProductsPage() {
           </>
         )}
       </Panel>
+      {quick && <QuickEdit productId={quick.id} name={quick.name} onClose={() => setQuick(null)} />}
     </>
   );
 }
