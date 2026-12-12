@@ -14,7 +14,7 @@ import { Badge, DetailList, ErrorState, PageHeader, Panel, Skeleton, Table, Td, 
 import { ArrangeDelivery } from "@/features/documents/arrange-delivery";
 import { DocLines, lineValue, useDocLines } from "@/features/documents/doc-lines";
 import { printHtml, receiptHtml, type ReceiptSize } from "@/features/receipts/receipt";
-import { api, apiBlob, ApiError, errorMessage, saveBlob, type Schemas } from "@/lib/api/client";
+import { api, ApiError, errorMessage, type Schemas } from "@/lib/api/client";
 import { date, dateTime, label, money, qty } from "@/lib/format";
 import { addMoney, cmpMoney, isQty, maxRefund, percentOf, returnValue, subMoney, fromMilli, toMilli, ZERO } from "@/lib/money";
 import { P, ShopLink, useCan, useFeature, useShopHref, useShopRouter } from "@/lib/shop-context";
@@ -229,18 +229,8 @@ export default function SalePage() {
               <Button variant="secondary" onClick={() => setDialog("send")}>
                 <Send /> Send
               </Button>
-              <Button
-                variant="ghost"
-                onClick={async () => {
-                  try {
-                    saveBlob(await apiBlob(`/sales/${s.id}/pdf`), `${s.number}.pdf`);
-                  }
-                  catch (e) {
-                    toast.error(errorMessage(e));
-                  }
-                }}
-              >
-                <Download /> PDF
+              <Button variant="ghost" onClick={() => html && void printHtml(html)} disabled={!html} title="Choose 'Save as PDF' as the printer">
+                <Download /> Save PDF
               </Button>
             </div>
           </Panel>
